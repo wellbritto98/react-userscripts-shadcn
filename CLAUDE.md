@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A userscript template (Tampermonkey / Violentmonkey / ScriptCat) built with React 19, Vite 8, Tailwind CSS v4 and shadcn/ui. All code lives in `userscript/`; the repo root holds only docs. README, code comments and commit messages are in Brazilian Portuguese, with Conventional Commits (`feat(escopo): ...`, `chore: ...`). The older Popgram app (Popmundo + Firebase) lives on the `popgram` branch, not on `master`.
+A userscript template (Tampermonkey / Violentmonkey / ScriptCat) built with React 19, Vite 8 + vite-plugin-monkey, Tailwind CSS v4, shadcn/ui and React Router 8 (memory mode), aimed at Popmundo. All code lives in `userscript/`; the repo root holds only docs. `userscript/.agents/skills/shadcn/` (pinned by `skills-lock.json`) is the official shadcn agent skill. README, code comments and commit messages are in Brazilian Portuguese, with Conventional Commits (`feat(escopo): ...`, `chore: ...`). The older Popgram app (Popmundo + Firebase) lives on the `popgram` branch, not on `master`.
 
 ## Commands
 
@@ -15,12 +15,24 @@ Run from `userscript/`:
 - `npm run build:greasyfork`: same build without minification (`--minify false`). Greasy Fork forbids minified code, so use this one to publish there.
 - `npx shadcn@latest add <component>`: add a shadcn component (new-york style, no prefix, lucide icons; see `components.json`).
 
-There is no test runner and no linter. `npm run build` is the only check. `vite.config.ts` is covered by `tsconfig.node.json`, which the build script does not type-check.
+There is no test runner and no linter. `npm run build` is the only check. `vite.config.ts` is covered by `tsconfig.node.json`, which the build script does not type-check (`npx tsc -p tsconfig.node.json --noEmit` does).
+
+**Testing without the game:** the built `dist/*.user.js` with `grant: "none"` is a plain script, so it runs in any page. Load it with a `<script>` tag in a static HTML page that mimics the Popmundo DOM the helpers read (`div.idHolder` with an id, `#notifications`, `#ppm-content > div.box.ofauto.charPresBox` with an `h2` and an avatar div, a theme `<link rel="stylesheet" href="...Theme_Dark.css">`), serve it on localhost and drive it in a browser. `getServerLink()` builds `https://<host>/...`, so requests fail on plain-http localhost; stub `window.fetch` in the page to exercise loaders and the `timedFetch` queue. Selectors, real requests and dev-mode HMR still need the real game.
+
+## Layout of `userscript/src`
+
+- `main.tsx`: creates the host element and shadow root, mounts `App`.
+- `App.tsx`: the floating card; its **Abrir** button opens a Dialog that renders the router.
+- `script.ts`: script identity (`SCRIPT_ID`, `SCRIPT_NAME`, `scopedId()`), see "Script identity".
+- `router/` and `pages/`: in-memory router, layout and pages, see "In-memory router".
+- `popmundo/utils/`: Popmundo helpers, see "Popmundo code".
+- `lib/`: shadow-root plumbing (`shadow-root.tsx`, `register-css-properties.ts`) and `cn()`.
+- `components/ui/`: shadcn components. `dialog.tsx` is patched for the shadow root (portal container, auto-focus, scroll lock, z-index).
 
 ## Dev mode
 
 1. Run `npm run dev`. The server listens on `localhost` only, with CORS enabled.
-2. Install `http://localhost:5173/__vite-plugin-monkey.install.user.js` in the userscript manager once. It shows up as `server:React Userscript` (the `server:` prefix comes from the plugin's `server.prefix` option). This script has no app code: it loads `__vite-plugin-monkey.entry.js` from the dev server, which imports `src/main.tsx` as ES modules, so HMR works.
+2. Install `http://localhost:5173/__vite-plugin-monkey.install.user.js` in the userscript manager once. It shows up as `server:<SCRIPT_NAME>`, e.g. `server:React Userscript` (the `server:` prefix comes from the plugin's `server.prefix` option). This script has no app code: it loads `__vite-plugin-monkey.entry.js` from the dev server, which imports `src/main.tsx` as ES modules, so HMR works.
 3. Chromium 142+ (Chrome, Brave, Edge) blocks public sites from loading anything from localhost. Allow it in the target site's settings → "Apps no dispositivo" (formerly "Acesso ao localhost"/"Acesso à rede local"), or add e.g. `[*.]popmundo.com` under `chrome://settings/content` (or `brave://settings/content`). Without it, the app silently fails to appear.
 4. Reload the page once. From then on, saving a file updates the page without a reload.
 

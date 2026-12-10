@@ -43,6 +43,11 @@ export default defineConfig({
   css: {
     postcss: { plugins: [remToPx] },
   },
+  build: {
+    // O vite-plugin-monkey desliga a minificação por padrão, porque o Greasy Fork proíbe
+    // código minificado. Aqui fica ligada; para publicar lá, use `npm run build:greasyfork`.
+    minify: true,
+  },
   plugins: [
     react(),
     tailwindcss(),

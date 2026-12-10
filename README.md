@@ -41,7 +41,13 @@ No DevTools (F12) → **Network**, procure `__vite-plugin-monkey.entry.js`:
 npm run build
 ```
 
-Gera `userscript/dist/<SCRIPT_ID>.user.js` (por padrão `react-userscript.user.js`), pronto para instalar ou publicar.
+Gera `userscript/dist/<SCRIPT_ID>.user.js` (por padrão `react-userscript.user.js`), minificado, pronto para instalar.
+
+O Greasy Fork não aceita código minificado. Para publicar lá, gere sem minificação:
+
+```
+npm run build:greasyfork
+```
 
 ## Criar um script novo a partir do template
 

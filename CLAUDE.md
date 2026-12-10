@@ -11,7 +11,8 @@ A userscript template (Tampermonkey / Violentmonkey / ScriptCat) built with Reac
 Run from `userscript/`:
 
 - `npm run dev`: Vite dev server on `localhost:5173` with real HMR via vite-plugin-monkey (see "Dev mode" below).
-- `npm run build`: `tsc --noEmit` (type check of `src/` only) and then `vite build`. Output is `dist/<SCRIPT_ID>.user.js` (`dist/react-userscript.user.js` by default).
+- `npm run build`: `tsc --noEmit` (type check of `src/` only) and then `vite build`. Output is `dist/<SCRIPT_ID>.user.js` (`dist/react-userscript.user.js` by default), minified (`build.minify: true` in `vite.config.ts`; vite-plugin-monkey's own default is off). The `// ==UserScript==` header stays readable.
+- `npm run build:greasyfork`: same build without minification (`--minify false`). Greasy Fork forbids minified code, so use this one to publish there.
 - `npx shadcn@latest add <component>`: add a shadcn component (new-york style, no prefix, lucide icons; see `components.json`).
 
 There is no test runner and no linter. `npm run build` is the only check. `vite.config.ts` is covered by `tsconfig.node.json`, which the build script does not type-check.

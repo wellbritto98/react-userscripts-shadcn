@@ -22,6 +22,7 @@
     "scripts": {
         "preview": "vite preview",
         "build": "tsc --noEmit && vite build",
+        "build:greasyfork": "tsc --noEmit && vite build --minify false",
         "dev": "vite"
     },
     "devDependencies": {

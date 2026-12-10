@@ -15,9 +15,25 @@ npm install
 npm run dev
 ```
 
-Abra o endereço que o Vite mostra no terminal (`http://localhost:5173/`) e instale o script `server:React Userscript` no gerenciador. Instale só uma vez: ele carrega o código do servidor Vite, com HMR.
+1. Com o `npm run dev` rodando, abra [http://localhost:5173/__vite-plugin-monkey.install.user.js](http://localhost:5173/__vite-plugin-monkey.install.user.js) e instale o script `server:React Userscript` no Violentmonkey/Tampermonkey. Instale só uma vez: ele carrega o código do servidor Vite, com HMR.
+2. **Libere o acesso do site ao localhost.** Chrome, Brave e Edge (versão 142 ou mais nova) bloqueiam um site público que tenta carregar algo de `127.0.0.1`. Sem essa permissão, o app não aparece:
+   - Na aba do site (ex.: Popmundo), clique no ícone à esquerda do endereço → **Configurações do site**.
+   - Em **Apps no dispositivo** (nome antigo: "Acesso ao localhost" / "Acesso à rede local"), escolha **Permitir**.
+   - Ou abra `brave://settings/content` (ou `chrome://settings/content`) → **Configurações adicionais de conteúdo** → **Apps no dispositivo** e adicione o site em **Permitido**, ex.: `[*.]popmundo.com`.
+3. Dê F5 na página uma vez. Depois disso, salvar um arquivo atualiza a página sem F5.
 
-Ajuste os sites em `match` no `userscript/vite.config.ts`.
+Ajuste os sites em `match` no `userscript/vite.config.ts`. Ao mudar o `match` (ou outro campo do header), reinicie o `npm run dev` e reinstale o script do passo 1.
+
+### Não apareceu?
+
+No DevTools (F12) → **Network**, procure `__vite-plugin-monkey.entry.js`:
+
+| O que aparece | Causa | O que fazer |
+| --- | --- | --- |
+| Não aparece | Script não instalado, desativado ou `match` errado | Confira o script no gerenciador e o `match` |
+| "Provisional headers are shown", sem resposta | Navegador bloqueou o localhost | Passo 2 acima |
+| `(failed)` / `net::ERR_CONNECTION_REFUSED` | `npm run dev` parado | Rode `npm run dev` |
+| `200` | Carregou | Veja o erro na aba **Console** |
 
 ## Build
 

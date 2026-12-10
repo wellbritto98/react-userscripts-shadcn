@@ -1,24 +1,46 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 
-const ShadowRootContext = createContext<ShadowRoot | null>(null);
+interface ShadowRootContextValue {
+  shadowRoot: ShadowRoot;
+  portalContainer: HTMLElement;
+}
 
-export const ShadowRootProvider = ShadowRootContext.Provider;
+const ShadowRootContext = createContext<ShadowRootContextValue | null>(null);
+
+export function ShadowRootProvider({
+  shadowRoot,
+  portalContainer,
+  children,
+}: ShadowRootContextValue & { children: ReactNode }) {
+  return <ShadowRootContext.Provider value={{ shadowRoot, portalContainer }}>{children}</ShadowRootContext.Provider>;
+}
+
+function useShadowRootContext(): ShadowRootContextValue {
+  const value = useContext(ShadowRootContext);
+  if (!value) {
+    throw new Error("useShadowRoot/usePortalContainer precisam estar dentro de <ShadowRootProvider>");
+  }
+  return value;
+}
+
+/** Shadow root onde o app foi montado. */
+export function useShadowRoot(): ShadowRoot {
+  return useShadowRootContext().shadowRoot;
+}
 
 /**
- * Shadow root onde o app foi montado.
+ * Elemento `#app` dentro do shadow root. Use como `container` dos portais do
+ * Radix/shadcn (Dialog, Popover, Select, DropdownMenu, Tooltip...).
  *
- * Use como `container` dos portais do Radix/shadcn (Dialog, Popover, Select,
- * DropdownMenu, Tooltip...). Sem isso o portal vai para o `document.body`,
- * fica fora do shadow root e perde o CSS do Tailwind.
+ * Sem isso o portal vai para o `document.body`, fica fora do shadow root e perde
+ * o CSS do Tailwind. O `#app`, e não o shadow root, porque é nele que estão a
+ * fonte e a cor do tema (`text-foreground font-sans`) e a classe `dark`: um
+ * portal direto no shadow root herdaria do host, que tem `all: initial`.
  *
  * @example
- * const shadowRoot = useShadowRoot();
- * <DialogPrimitive.Portal container={shadowRoot}>...</DialogPrimitive.Portal>
+ * const container = usePortalContainer();
+ * <DialogPrimitive.Portal container={container}>...</DialogPrimitive.Portal>
  */
-export function useShadowRoot(): ShadowRoot {
-  const shadowRoot = useContext(ShadowRootContext);
-  if (!shadowRoot) {
-    throw new Error("useShadowRoot precisa estar dentro de <ShadowRootProvider>");
-  }
-  return shadowRoot;
+export function usePortalContainer(): HTMLElement {
+  return useShadowRootContext().portalContainer;
 }

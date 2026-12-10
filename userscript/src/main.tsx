@@ -4,6 +4,7 @@ import App from "./App";
 import { ShadowRootProvider } from "./lib/shadow-root";
 import { registerCssProperties } from "./lib/register-css-properties";
 import { log } from "./utils";
+import { isDarkSkin } from "./popmundo/utils";
 
 const HOST_ID = "react-userscript-host";
 
@@ -21,10 +22,12 @@ function mount() {
 
   const container = document.createElement("div");
   container.id = "app";
+  // Segue a skin do jogo: skin escura liga o tema dark do shadcn.
+  if (isDarkSkin()) container.classList.add("dark");
   shadowRoot.append(container);
 
   createRoot(container).render(
-    <ShadowRootProvider value={shadowRoot}>
+    <ShadowRootProvider shadowRoot={shadowRoot} portalContainer={container}>
       <App />
     </ShadowRootProvider>,
   );

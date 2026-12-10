@@ -1,3 +1,4 @@
+import { PopmundoUtilsDemo } from "@/components/popmundo-utils-demo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -8,7 +9,9 @@ function App() {
         <CardTitle>React Userscript</CardTitle>
       </CardHeader>
       <CardContent>
-        <Button onClick={() => alert("Olá!")}>Clique aqui</Button>
+        <PopmundoUtilsDemo>
+          <Button>Clique aqui</Button>
+        </PopmundoUtilsDemo>
       </CardContent>
     </Card>
   );

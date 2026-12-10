@@ -53,19 +53,29 @@ The template sets `grant: "none"`, so the script runs with no special privileges
 
 Once any API is granted, the manager runs the built script in a sandbox: `window` is no longer the page's `window`, so use `unsafeWindow` (from `$`) to reach the page's JavaScript globals. The DOM is still shared, so `document` works as before. `GM_xmlhttpRequest` also needs `connect` entries for the hosts it calls.
 
+## Popmundo code
+
+The template targets Popmundo. Game-specific code lives in `userscript/src/popmundo/`:
+
+- `src/popmundo/utils/`: helpers ported from the `common/` folder of [Popmundo-Utils](https://github.com/ilpersi/Popmundo-Utils) (GPL-3.0): DOM queries, a rate-limited `timedFetch`, character, server/game/skin/language info, the game's notification bar, and rendering of the game's inline star/bar scripts. Import from `@/popmundo/utils`. **Read `src/popmundo/utils/CLAUDE.md` before using or changing it**; it lists the rules the type-check doesn't catch (every request goes through `timedFetch`, no requests on mount, regex factories, game CSS not reaching the shadow root).
+- Other Popmundo code (features, hooks, components) goes in `src/popmundo/`, outside `utils/`.
+- `src/components/popmundo-utils-demo.tsx` is a demo Dialog with a button per helper, opened from the card in `App.tsx`.
+
 ## Architecture: Shadow DOM isolation (no iframe)
 
 The app runs in the page's own `window`, so it can read and change the host DOM directly, but its CSS is sealed inside a shadow root. Several files work together to make this hold:
 
 - `src/main.tsx` appends a host `<div id="react-userscript-host">` to `document.body` (and skips mounting if it already exists), attaches an open shadow root, injects `globals.css`, and mounts React into `#app` inside it, wrapped in `ShadowRootProvider`.
 - `import globalsStyle from "./globals.css?style"` (a vite-plugin-monkey feature, typed by `vite-plugin-monkey/style`) yields an `HTMLStyleElement` that is placed in the shadow root and hot-swapped on HMR.
-- `src/globals.css` defines the shadcn theme on `:host`, not `:root`, because `:root` does not reach into a shadow root. `:host { all: initial }` cuts inheritance of font, color and so on from the page. Dark mode is the `dark` class on `#app` (`@custom-variant dark (&:is(.dark *))`).
+- `src/globals.css` defines the shadcn theme on `:host`, not `:root`, because `:root` does not reach into a shadow root. `:host { all: initial }` cuts inheritance of font, color and so on from the page. Dark mode is the `dark` class on `#app` (`@custom-variant dark (&:is(.dark *))`). `main.tsx` adds it on mount when the game uses its dark skin (`isDarkSkin()` from `@/popmundo/utils`).
 - `src/lib/register-css-properties.ts` exists because browsers ignore `@property` inside shadow roots. It parses the injected CSS and calls `CSS.registerProperty` on the document for Tailwind's `--tw-*` properties, and re-runs it through a `MutationObserver` when HMR replaces the style. Without it, shadows, rings and transforms break.
-- `src/lib/shadow-root.tsx` exposes `useShadowRoot()`.
+- `src/lib/shadow-root.tsx` exposes `useShadowRoot()` and `usePortalContainer()` (the `#app` element).
 
 ## Rules when writing UI
 
-- **Portals:** Radix/shadcn components that portal (Dialog, Popover, Select, DropdownMenu, Tooltip, Sheet, ...) render into `document.body` by default, which puts them outside the shadow root with no styles. Their `Portal` must get `container={useShadowRoot()}`. When adding such a component with the shadcn CLI, edit its generated `*Portal` wrapper (example in `SHADCN_SETUP.md`).
+- **Portals:** Radix/shadcn components that portal (Dialog, Popover, Select, DropdownMenu, Tooltip, Sheet, ...) render into `document.body` by default, which puts them outside the shadow root with no styles. Their `Portal` must get `container={usePortalContainer()}`, which is `#app` and not the shadow root itself: a portal placed directly in the shadow root inherits from the host (`all: initial`), so it loses the theme font, color and the `dark` class. When adding such a component with the shadcn CLI, edit its generated `*Portal` wrapper (example in `SHADCN_SETUP.md`), and replace the `radix-ui` and `cn` package imports the CLI may generate with `@radix-ui/react-<name>` and `@/lib/utils`, like the other components.
+- **Auto-focus:** inside a shadow root, `document.activeElement` is always the host, so Radix's open auto-focus walks every focusable element (it ends up activating the last tab of a `Tabs`, for example). `DialogContent` overrides `onOpenAutoFocus` to focus the dialog itself; do the same for other focus-trapping components. The Tab-key focus trap can also leak out of the dialog for the same reason. Radix's modal scroll lock has the same problem: it listens for `wheel`/`touchmove` on the document, sees the host as the target and cancels scrolling inside the dialog, so `DialogContent` stops their propagation. Do the same for other modal components (Sheet, AlertDialog).
+- **z-index:** the app's floating elements use `z-[2147483647]` to stay above the game page. Overlays and popovers must use the same value, or they render under the card.
 - Use Tailwind classes with no prefix (the shadow root already isolates them). Use `cn()` from `@/lib/utils` to merge classes.
 - `rem` follows the host page's `<html>` font-size, so Tailwind sizes shift if the site changes it.
 - Sites with a strict CSP may block the dev script served from localhost. The production build is not affected.

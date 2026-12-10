@@ -43,6 +43,27 @@ npm run build
 
 Gera `userscript/dist/react-userscript.user.js`, pronto para instalar ou publicar.
 
+## Funções para o Popmundo
+
+`userscript/src/popmundo/utils` traz funções auxiliares adaptadas da pasta `common/` do [Popmundo-Utils](https://github.com/ilpersi/Popmundo-Utils), de ilpersi (GPL-3.0):
+
+```ts
+import { getMyID, notifySuccess, fetchDocument, getServerLink, qsText } from "@/popmundo/utils";
+
+notifySuccess(`Olá, personagem ${getMyID()}!`);
+const doc = await fetchDocument(getServerLink("/World/Popmundo.aspx/Character"));
+const nome = qsText("#ppm-content h2", doc);
+```
+
+- **Personagem:** `getMyID`, `getMyName`, `getCharacterPictureURL`, `parseCharacterGame`.
+- **Jogo e servidor:** `getServerLink`, `getGameCode`, `isGreatHeist`, `getSkin`, `getPopupTheme`, `getGameLanguage`.
+- **Requisições:** `timedFetch`, `fetchText`, `fetchDocument`. Use sempre essas: o Popmundo desconecta quem faz requisições demais.
+- **Notificações:** `notifySuccess`, `notifyError`, `notifyNormal`, `getNotificationsText`, `fetchPageNotification`, na barra do próprio jogo.
+- **Render:** `renderGameScripts(html)` troca os scripts de estrelas e barras de uma página buscada pelo HTML equivalente.
+- **DOM e outros:** `qs`, `qsa`, `qsText`, `qsAttr`, `exists`, `prettyPrint`, `sleep`, `cycle`, `shuffle`.
+
+O botão **Clique aqui** do card abre um Dialog com um botão de teste para cada área. Detalhes e regras em `userscript/src/popmundo/utils/CLAUDE.md`.
+
 ## Como o isolamento funciona
 
 - `src/main.tsx` cria um `<div>` na página, abre um shadow root nele e monta o React lá dentro.
@@ -52,7 +73,7 @@ Gera `userscript/dist/react-userscript.user.js`, pronto para instalar ou publica
 
 ## Cuidados
 
-- **Portais:** Dialog, Popover, Select, DropdownMenu e Tooltip renderizam no `document.body` por padrão. Passe `container={useShadowRoot()}` (de `@/lib/shadow-root`) no `Portal` do componente.
+- **Portais:** Dialog, Popover, Select, DropdownMenu e Tooltip renderizam no `document.body` por padrão. Passe `container={usePortalContainer()}` (de `@/lib/shadow-root`) no `Portal` do componente. O `Dialog` em `src/components/ui/dialog.tsx` já vem ajustado.
 - **rem:** o `rem` usa o `font-size` do `<html>` da página. Se o site mudar esse valor, os tamanhos do Tailwind mudam junto.
 - **CSP:** sites com Content-Security-Policy rígida podem bloquear o script de dev que vem de `localhost`. O build final não é afetado.
 

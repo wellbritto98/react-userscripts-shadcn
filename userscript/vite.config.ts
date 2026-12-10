@@ -17,7 +17,7 @@ export default defineConfig({
         version: "1.0.0",
         description: "Userscript com React, Tailwind e shadcn/ui isolados em Shadow DOM.",
         // Troque pelos sites onde o script deve rodar.
-        match: ["*://*/*"],
+        match: ["https://*.popmundo.com/*"],
         grant: "none",
       },
       build: {

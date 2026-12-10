@@ -21,7 +21,7 @@
     "noFallthroughCasesInSwitch": true,
 
     /* Module resolution */
-    "types": ["vite/client"],
+    "types": ["vite/client", "vite-plugin-monkey/client", "vite-plugin-monkey/style"],
     "paths": {
       "@/*": ["./src/*"]
     },

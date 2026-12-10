@@ -3,4 +3,5 @@ globs: .tsx
 alwaysApply: false
 ---
 
-1. Always use "ppm" prefix when using tailwind.
+1. Use Tailwind classes without prefix; the app is isolated in a Shadow DOM.
+2. Radix/shadcn portals (Dialog, Popover, Select, Tooltip...) must receive `container={useShadowRoot()}` from `@/lib/shadow-root`.

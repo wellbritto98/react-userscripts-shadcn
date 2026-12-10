@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 function App() {
   return (
-    <Card className="ppm:fixed ppm:bottom-4 ppm:right-4 ppm:z-[2147483647] ppm:w-72">
+    <Card className="fixed bottom-4 right-4 z-[2147483647] w-72">
       <CardHeader>
         <CardTitle>React Userscript</CardTitle>
       </CardHeader>

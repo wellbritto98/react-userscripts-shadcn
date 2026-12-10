@@ -1,56 +1,43 @@
 # react-userscripts-shadcn
-Template de userscript (Greasemonkey/Tampermonkey) com React, Tailwind CSS v4 e shadcn/ui.
+
+Template de userscript (Tampermonkey, Violentmonkey, ScriptCat) com React 19, Vite 8, Tailwind CSS v4 e shadcn/ui.
+
+- **HMR de verdade** com [vite-plugin-monkey](https://github.com/lisonge/vite-plugin-monkey): salvou, a página atualiza sem F5.
+- **CSS isolado em Shadow DOM**, sem iframe: o Tailwind não vaza para a página e o CSS da página não entra no app. O app roda no mesmo `window` da página, então pode ler e mexer no DOM dela direto.
 
 A versão Popgram (Popmundo + Firebase) está preservada no branch `popgram`.
 
-In Firefox or Chrome, install [Greasemonkey](https://addons.mozilla.org/en-CA/firefox/addon/greasemonkey/) or Tampermonkey.
-You can then test the userscript by installing it [here](https://github.com/siefkenj/react-userscripts/raw/master/dist/react-userscripts.user.js).
-Navigate to [google](https://www.google.com) and you should see a react component inserted at the bottom of the page.
-
-# Development
-
-## Building
-
-To build `react-userscripts` you must have [Node.js](https://nodejs.org/en/download/) and [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm).
-Then, from the `react-userscripts` directory, run
+## Desenvolvimento
 
 ```
 cd userscript/
 npm install
+npm run dev
+```
+
+Abra o endereço que o Vite mostra no terminal (`http://localhost:5173/`) e instale o script `server:React Userscript` no gerenciador. Instale só uma vez: ele carrega o código do servidor Vite, com HMR.
+
+Ajuste os sites em `match` no `userscript/vite.config.ts`.
+
+## Build
+
+```
 npm run build
 ```
 
-When the build script completes, you should have a fresh version of the userscript located at `dist/react-userscripts.user.js`
-(in the top-level `dist/` directory). (Ignore the message provided on the console about serving the project; that message is for
-developing a normal web application, not a userscript addon.)
+Gera `userscript/dist/react-userscript.user.js`, pronto para instalar ou publicar.
 
-## Development and Dynamic Loading
+## Como o isolamento funciona
 
-When developing, it's nice to be able to get the newest version of your script upon a page
-refresh. To do this, install the development version of `react-userscripts` script located
-`dist/react-userscripts-dev.user.js` or click [here](https://github.com/siefkenj/react-userscripts/raw/master/dist/react-userscripts-dev.user.js).
-The dev script will dynamically load the extension from port `8124`, so you can take advantage of
-auto-recompilation when source files change.
+- `src/main.tsx` cria um `<div>` na página, abre um shadow root nele e monta o React lá dentro.
+- `import globalsStyle from "./globals.css?style"` vira um `<style>` colocado no shadow root, com HMR.
+- O tema do shadcn fica em `:host` (e não em `:root`), e `:host { all: initial }` corta a herança de fonte e cor da página.
+- `src/lib/register-css-properties.ts` registra no documento os `@property --tw-*` do Tailwind, que o navegador ignora dentro de shadow root. Sem isso, sombras e rings quebram.
 
-Now, run
+## Cuidados
 
-```
-cd userscript/
-npm install    # if you haven't already
-npm start
-```
+- **Portais:** Dialog, Popover, Select, DropdownMenu e Tooltip renderizam no `document.body` por padrão. Passe `container={useShadowRoot()}` (de `@/lib/shadow-root`) no `Portal` do componente.
+- **rem:** o `rem` usa o `font-size` do `<html>` da página. Se o site mudar esse valor, os tamanhos do Tailwind mudam junto.
+- **CSP:** sites com Content-Security-Policy rígida podem bloquear o script de dev que vem de `localhost`. O build final não é afetado.
 
-and a development server should start running on `localhost:8124`. Changing any files in `userscript/src` will trigger
-and automatic recompile which will be served to the dev addon on the next page reload.
-
-## Known issues
-
-There is a specific issue happening under these conditions:
-* Developing with Firefox
-* Having [ViolentMonkey](https://github.com/violentmonkey/violentmonkey) <= 2.13.0
-* Granting anything other than `@grant none` in your `-dev.user.script.js`
-
-When executing the script made for dev mode, React will crash when a `useEffect` or `useState` hook is called. This is due to React being in dev mode running differently than in prod mode in order to help catch errors.
-However, [ViolentMonkey](https://github.com/violentmonkey/violentmonkey) has a bug and does not correctly handle `window` and `unsafeWindow` and React tries to read from these variables and crashes.
-
-The solution is to update to any version > 2.13.0 - (The latest beta versions have fixed the issue)
+Veja também `SHADCN_SETUP.md`.

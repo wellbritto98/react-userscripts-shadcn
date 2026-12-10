@@ -24,3 +24,6 @@ yarn-error.log*
 
 # build do userscript
 /dist
+
+# cache do TypeScript
+*.tsbuildinfo

@@ -1,8 +1,7 @@
 // ==UserScript==
-// @name     Popgram
-// @version  1.1
-// @description Development mode for React Userscripts.
-// @include https://*.popmundo.com/*
+// @name     React Userscript
+// @version  1.0
+// @description Userscript com React, Tailwind e shadcn/ui.
+// @include  *
 // @grant    none
 // ==/UserScript==
-

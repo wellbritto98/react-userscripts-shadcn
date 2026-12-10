@@ -1,19 +1,16 @@
-import React from "react";
-import { Cellphone } from "@/components/Cellphone";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-/**
- * Componente principal da aplicação dentro do iframe
- * O smartphone fica sempre visível e delega o fechamento via postMessage
- */
 function App() {
   return (
-    <Cellphone
-      isOpen={true}
-      onClose={() => {
-        // Solicita ao documento pai esconder o iframe
-        window.parent.postMessage("closeSmartphone", "*");
-      }}
-    />
+    <Card className="ppm:fixed ppm:bottom-4 ppm:right-4 ppm:z-[2147483647] ppm:w-72">
+      <CardHeader>
+        <CardTitle>React Userscript</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Button onClick={() => alert("Olá!")}>Clique aqui</Button>
+      </CardContent>
+    </Card>
   );
 }
 

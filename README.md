@@ -1,5 +1,7 @@
-# react-userscripts
-Develop a Greasemonkey/Tampermonkey script using React
+# react-userscripts-shadcn
+Template de userscript (Greasemonkey/Tampermonkey) com React, Tailwind CSS v4 e shadcn/ui.
+
+A versão Popgram (Popmundo + Firebase) está preservada no branch `popgram`.
 
 In Firefox or Chrome, install [Greasemonkey](https://addons.mozilla.org/en-CA/firefox/addon/greasemonkey/) or Tampermonkey.
 You can then test the userscript by installing it [here](https://github.com/siefkenj/react-userscripts/raw/master/dist/react-userscripts.user.js).

@@ -1,6 +1,6 @@
 {
-    "name": "react-userscripts",
-    "version": "1.1.0",
+    "name": "react-userscripts-shadcn",
+    "version": "1.0.0",
     "private": true,
     "type": "module",
     "dependencies": {
@@ -12,12 +12,9 @@
         "@tailwindcss/cli": "^4.1.11",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
-        "firebase": "^12.0.0",
         "lucide-react": "^0.525.0",
-        "phosphor-react": "^1.4.1",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
-        "react-router-dom": "^7.7.1",
         "tailwind-merge": "^3.3.1",
         "tw-animate-css": "^1.3.5",
         "vite": "^5.2.14"
@@ -34,7 +31,6 @@
         "@types/node": "^24.1.0",
         "@types/react": "^19.1.8",
         "@types/react-dom": "^19.1.6",
-        "@types/react-router-dom": "^5.3.3",
         "@vitejs/plugin-react": "^4.7.0",
         "autoprefixer": "^10.4.21",
         "npm-run-all": "^4.1.5",

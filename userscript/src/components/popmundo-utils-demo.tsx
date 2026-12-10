@@ -47,6 +47,7 @@ import {
   sleep,
   timedFetch,
 } from "@/popmundo/utils";
+import { scopedId } from "@/script";
 
 /**
  * Dialog de demonstração do `@/popmundo/utils`: um botão para cada função, com o
@@ -68,7 +69,7 @@ const SAMPLE_HTML = [
   '<script type="text/javascript">drawStarCount(3, 1, 1, "Exemplo (12/26)", "", "", true);</script>',
 ].join("\n");
 
-const RENDER_DEMO_ID = "ppm-utils-render-demo";
+const RENDER_DEMO_ID = scopedId("render-demo");
 const CHARACTER_PATH = "/World/Popmundo.aspx/Character";
 
 function format(value: unknown): string {

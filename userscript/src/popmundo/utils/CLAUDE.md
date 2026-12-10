@@ -39,6 +39,7 @@ Não foram portados, por dependerem da extensão: listas de exclusão em `chrome
 
 ## Regras que o type-check não pega
 
+- **A fila do `timedFetch` é da página, não do script.** O estado (fila, intervalo, cache) fica em `window.__ppmUtilsFetchQueue_v1__` (ou no `unsafeWindow`, com grants), então todos os scripts que usam esta lib na página dividem o mesmo ritmo. O formato do estado é um contrato entre versões da lib: se mudar `FetchQueueState`, troque o `_v1` da chave. `delay` e `clearCache()` afetam todos os scripts. O compartilhamento só é garantido entre scripts no contexto da página (`grant: "none"` e modo dev).
 - **Toda requisição ao servidor passa pelo `timedFetch`.** O Popmundo desconecta quem faz requisições demais. Nada de `fetch` direto, nada de requisição ao montar o app ou ao abrir um componente: só depois de uma ação do usuário. Use `useCache = false` para ações e envio de formulários. O script roda em todas as páginas de uma conta logada.
 - **`fetchPageNotification` é um POST** e `getGameLanguage` pode buscar uma página; trate os dois como requisições.
 - **Regex com `/g` são factories** (`starsScriptRegex()` etc.), não constantes, porque uma instância compartilhada guarda `lastIndex` entre chamadas. Não transforme em constantes de módulo.

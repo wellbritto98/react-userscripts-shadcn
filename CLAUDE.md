@@ -11,7 +11,7 @@ A userscript template (Tampermonkey / Violentmonkey / ScriptCat) built with Reac
 Run from `userscript/`:
 
 - `npm run dev`: Vite dev server on `localhost:5173` with real HMR via vite-plugin-monkey (see "Dev mode" below).
-- `npm run build`: `tsc --noEmit` (type check of `src/` only) and then `vite build`. Output is `dist/react-userscript.user.js`.
+- `npm run build`: `tsc --noEmit` (type check of `src/` only) and then `vite build`. Output is `dist/<SCRIPT_ID>.user.js` (`dist/react-userscript.user.js` by default).
 - `npx shadcn@latest add <component>`: add a shadcn component (new-york style, no prefix, lucide icons; see `components.json`).
 
 There is no test runner and no linter. `npm run build` is the only check. `vite.config.ts` is covered by `tsconfig.node.json`, which the build script does not type-check.
@@ -33,6 +33,12 @@ If the app doesn't appear, look for `__vite-plugin-monkey.entry.js` in DevTools 
 | "Provisional headers are shown", no response | Browser blocked localhost | Step 3 |
 | `(failed)` / `net::ERR_CONNECTION_REFUSED` | Dev server not running | `npm run dev` |
 | `200` | Loaded | Check the Console tab for the error |
+
+## Script identity (several scripts from this template)
+
+`SCRIPT_ID` and `SCRIPT_NAME` at the top of `userscript/vite.config.ts` are the script's identity. `SCRIPT_ID` becomes the header `namespace` (`react-userscripts-shadcn/<id>`), the output file name, the page host id (`<id>-host`) and, with `SCRIPT_NAME`, the log prefix. The `define` block injects both into the app, read through `src/script.ts` (`SCRIPT_ID`, `SCRIPT_NAME`, `scopedId(name)`).
+
+Several scripts built from this template can run on the same page only if each has its own `SCRIPT_ID`: the manager identifies a script by name + namespace (a duplicate replaces the other), and `main.tsx` skips mounting when its host id already exists. Anything the app puts on the page (element ids, storage keys, events) must go through `scopedId()`. Changing either value makes it a new script for the manager: reinstall the dev script and remove the old one. The request queue of `@/popmundo/utils` is deliberately shared between scripts (see that folder's `CLAUDE.md`). Each script's card still sits at `bottom-4 right-4`, so two scripts overlap there until one moves.
 
 ## Userscript header
 
@@ -65,7 +71,7 @@ The template targets Popmundo. Game-specific code lives in `userscript/src/popmu
 
 The app runs in the page's own `window`, so it can read and change the host DOM directly, but its CSS is sealed inside a shadow root. Several files work together to make this hold:
 
-- `src/main.tsx` appends a host `<div id="react-userscript-host">` to `document.body` (and skips mounting if it already exists), attaches an open shadow root, injects `globals.css`, and mounts React into `#app` inside it, wrapped in `ShadowRootProvider`.
+- `src/main.tsx` appends a host `<div id="<SCRIPT_ID>-host">` to `document.body` (and skips mounting if it already exists), attaches an open shadow root, injects `globals.css`, and mounts React into `#app` inside it, wrapped in `ShadowRootProvider`.
 - `import globalsStyle from "./globals.css?style"` (a vite-plugin-monkey feature, typed by `vite-plugin-monkey/style`) yields an `HTMLStyleElement` that is placed in the shadow root and hot-swapped on HMR.
 - `src/globals.css` defines the shadcn theme on `:host`, not `:root`, because `:root` does not reach into a shadow root. `:host { all: initial }` cuts inheritance of font, color and so on from the page. Dark mode is the `dark` class on `#app` (`@custom-variant dark (&:is(.dark *))`). `main.tsx` adds it on mount when the game uses its dark skin (`isDarkSkin()` from `@/popmundo/utils`).
 - `src/lib/register-css-properties.ts` exists because browsers ignore `@property` inside shadow roots. It parses the injected CSS and calls `CSS.registerProperty` on the document for Tailwind's `--tw-*` properties, and re-runs it through a `MutationObserver` when HMR replaces the style. Without it, shadows, rings and transforms break.
@@ -77,6 +83,6 @@ The app runs in the page's own `window`, so it can read and change the host DOM 
 - **Auto-focus:** inside a shadow root, `document.activeElement` is always the host, so Radix's open auto-focus walks every focusable element (it ends up activating the last tab of a `Tabs`, for example). `DialogContent` overrides `onOpenAutoFocus` to focus the dialog itself; do the same for other focus-trapping components. The Tab-key focus trap can also leak out of the dialog for the same reason. Radix's modal scroll lock has the same problem: it listens for `wheel`/`touchmove` on the document, sees the host as the target and cancels scrolling inside the dialog, so `DialogContent` stops their propagation. Do the same for other modal components (Sheet, AlertDialog).
 - **z-index:** the app's floating elements use `z-[2147483647]` to stay above the game page. Overlays and popovers must use the same value, or they render under the card.
 - Use Tailwind classes with no prefix (the shadow root already isolates them). Use `cn()` from `@/lib/utils` to merge classes.
-- `rem` follows the host page's `<html>` font-size, so Tailwind sizes shift if the site changes it.
+- `rem` follows the host page's `<html>` font-size, and Popmundo's is smaller than 16px. The inline PostCSS plugin `remToPx` in `vite.config.ts` rewrites every `rem` in the app's CSS declarations to `px` (1rem = 16px), in dev and build; media queries keep `rem` (there it is always the browser default). Use `px` in inline `style` props, which the plugin doesn't see. To check, grep the built `dist/*.user.js` for `rem`: only media queries and class names should remain.
 - Sites with a strict CSP may block the dev script served from localhost. The production build is not affected.
 - `@/` is an alias for `userscript/src/` (set in both `vite.config.ts` and `tsconfig.json`). Use `log()` from `src/utils.ts` for prefixed console output.

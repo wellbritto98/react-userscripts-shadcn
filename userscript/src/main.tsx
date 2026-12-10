@@ -4,9 +4,11 @@ import App from "./App";
 import { ShadowRootProvider } from "./lib/shadow-root";
 import { registerCssProperties } from "./lib/register-css-properties";
 import { log } from "./utils";
+import { scopedId } from "./script";
 import { isDarkSkin } from "./popmundo/utils";
 
-const HOST_ID = "react-userscript-host";
+// Id único por script: dois scripts do mesmo template montam cada um o seu host.
+const HOST_ID = scopedId("host");
 
 function mount() {
   if (document.getElementById(HOST_ID)) return;
@@ -32,7 +34,7 @@ function mount() {
     </ShadowRootProvider>,
   );
 
-  log("React userscript montado");
+  log("montado");
 }
 
 mount();

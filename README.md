@@ -41,7 +41,20 @@ No DevTools (F12) → **Network**, procure `__vite-plugin-monkey.entry.js`:
 npm run build
 ```
 
-Gera `userscript/dist/react-userscript.user.js`, pronto para instalar ou publicar.
+Gera `userscript/dist/<SCRIPT_ID>.user.js` (por padrão `react-userscript.user.js`), pronto para instalar ou publicar.
+
+## Criar um script novo a partir do template
+
+No topo do `userscript/vite.config.ts`, troque:
+
+```ts
+const SCRIPT_ID = "meu-script";      // único, em kebab-case
+const SCRIPT_NAME = "Meu Script";    // nome no gerenciador
+```
+
+O `SCRIPT_ID` vira o namespace do header, o nome do arquivo gerado, o id do elemento na página e o prefixo dos logs. Com ids diferentes, vários scripts feitos com este template rodam juntos na mesma página sem conflito. Para ids de elementos e chaves de storage do seu app, use `scopedId("nome")` de `@/script`.
+
+Ao mudar esses valores, o gerenciador vê um script novo: reinstale o script de dev e remova o antigo. Os scripts dividem a fila de requisições do `timedFetch`, então juntos respeitam o mesmo limite do Popmundo. A posição do card (`bottom-4 right-4` no `App.tsx`) é a mesma em todos: mude num deles se forem usar juntos.
 
 ## Funções para o Popmundo
 
@@ -74,7 +87,7 @@ O botão **Clique aqui** do card abre um Dialog com um botão de teste para cada
 ## Cuidados
 
 - **Portais:** Dialog, Popover, Select, DropdownMenu e Tooltip renderizam no `document.body` por padrão. Passe `container={usePortalContainer()}` (de `@/lib/shadow-root`) no `Portal` do componente. O `Dialog` em `src/components/ui/dialog.tsx` já vem ajustado.
-- **rem:** o `rem` usa o `font-size` do `<html>` da página. Se o site mudar esse valor, os tamanhos do Tailwind mudam junto.
+- **rem:** o `rem` usa o `font-size` do `<html>` da página, e o Popmundo usa um valor menor que 16px, o que deixava o app miúdo. Um plugin PostCSS no `vite.config.ts` (`remToPx`) converte todo `rem` do CSS do app em `px` (1rem = 16px), no dev e no build. Em `style={{...}}` inline, use `px`.
 - **CSP:** sites com Content-Security-Policy rígida podem bloquear o script de dev que vem de `localhost`. O build final não é afetado.
 
 Veja também `SHADCN_SETUP.md`.

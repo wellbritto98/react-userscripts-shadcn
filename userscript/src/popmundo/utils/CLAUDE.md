@@ -51,6 +51,6 @@ Não foram portados, por dependerem da extensão: listas de exclusão em `chrome
 
 ## Testar
 
-Não há testes automatizados. O Dialog de demonstração (`src/components/popmundo-utils-demo.tsx`, aberto pelo botão do card) tem um botão para cada área; teste no jogo com `npm run dev`.
+Não há testes automatizados. A página de demonstração (`src/pages/utils-demo.tsx`, rota `/utils` do app) tem um botão para cada área; teste no jogo com `npm run dev`.
 
 `render.ts`, `misc.ts` e `fetch.ts` não dependem da página e rodam no Node 22+ com `node --experimental-strip-types` a partir de um script que importe o arquivo. Os imports internos não têm extensão (`./misc`), então o Node não os resolve: copie os arquivos e ajuste o import para `./misc.ts`, ou importe só `render.ts`/`misc.ts`, que não importam nada.

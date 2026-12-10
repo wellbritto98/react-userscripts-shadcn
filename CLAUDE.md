@@ -65,7 +65,19 @@ The template targets Popmundo. Game-specific code lives in `userscript/src/popmu
 
 - `src/popmundo/utils/`: helpers ported from the `common/` folder of [Popmundo-Utils](https://github.com/ilpersi/Popmundo-Utils) (GPL-3.0): DOM queries, a rate-limited `timedFetch`, character, server/game/skin/language info, the game's notification bar, and rendering of the game's inline star/bar scripts. Import from `@/popmundo/utils`. **Read `src/popmundo/utils/CLAUDE.md` before using or changing it**; it lists the rules the type-check doesn't catch (every request goes through `timedFetch`, no requests on mount, regex factories, game CSS not reaching the shadow root).
 - Other Popmundo code (features, hooks, components) goes in `src/popmundo/`, outside `utils/`.
-- `src/components/popmundo-utils-demo.tsx` is a demo Dialog with a button per helper, opened from the card in `App.tsx`.
+- `src/pages/utils-demo.tsx` is a demo page with a button per helper (route `/utils`).
+
+## In-memory router (pages inside the app)
+
+The card's **Abrir** button opens a Dialog that hosts a React Router 8 data router created with `createMemoryRouter` (`src/router/`). Its history is an array inside the script: it never touches `window.history` or the URL, so the site's own navigation and back button are unaffected, and every script built from the template has its own router.
+
+- `src/router/routes.tsx`: route tree. The root route renders `AppShell` (header with back, route title from `handle.title`, home, pending spinner; `<main>` with the `Outlet`). Pages sit under a pathless route whose `ErrorBoundary` (`RouteError`) keeps errors inside the shell. To add a page: a component in `src/pages/`, a child entry with `path`, `Component`, `handle: { title }` (and optionally `loader` plus `HydrateFallback: PageLoading`), and an `AppLink` to it.
+- `src/router/router.ts`: `getAppRouter()` creates the router lazily, on first call. Popmundo reloads the whole page on every game click, so the current path is saved to `sessionStorage` under `scopedId("route")` and restored as `initialEntries: ["/", saved]` (so back still leads home).
+- **Create the router only when the user opens the panel** (`AppRouter` in `App.tsx` mounts inside `DialogContent`). Creating it runs the restored route's loader, and loaders may hit the game server; doing that on page load would fire a request on every Popmundo page.
+- Loaders fetch game data only through `fetchDocument`/`fetchText` (the shared `timedFetch` queue). Its cache means revisiting a page doesn't refetch; to force fresh data, call `timedFetch.clearCache(url)` and then `useRevalidator().revalidate()` (see `src/pages/character.tsx`).
+- **Navigate with `AppLink` (`src/router/app-link.tsx`), not React Router's `<Link>`.** `<Link>` renders `<a href="/path">`, which resolves against the site: Ctrl/middle-click or "open in new tab" opens a broken `popmundo.com/path`. `AppLink` is a `<button>` (supports `asChild`) that calls `navigate()`; `to={-1}` goes back.
+- Can-go-back is `location.key !== "default"`: the memory history gives the first entry the key `"default"`.
+- Import `RouterProvider` from `react-router/dom` (wires `flushSync`), everything else from `react-router`.
 
 ## Architecture: Shadow DOM isolation (no iframe)
 

@@ -75,7 +75,16 @@ const nome = qsText("#ppm-content h2", doc);
 - **Render:** `renderGameScripts(html)` troca os scripts de estrelas e barras de uma página buscada pelo HTML equivalente.
 - **DOM e outros:** `qs`, `qsa`, `qsText`, `qsAttr`, `exists`, `prettyPrint`, `sleep`, `cycle`, `shuffle`.
 
-O botão **Clique aqui** do card abre um Dialog com um botão de teste para cada área. Detalhes e regras em `userscript/src/popmundo/utils/CLAUDE.md`.
+A página **Teste das utils** do app (botão **Abrir** do card) tem um botão de teste para cada área. Detalhes e regras em `userscript/src/popmundo/utils/CLAUDE.md`.
+
+## Páginas e navegação
+
+O botão **Abrir** do card abre um painel com páginas, usando o React Router em modo memória (`createMemoryRouter`). A navegação acontece só dentro do app: a URL e o histórico do site não mudam, e o Voltar do navegador continua sendo do site.
+
+- **Criar uma página:** um componente em `userscript/src/pages/`, uma entrada em `userscript/src/router/routes.tsx` (`path`, `Component`, `handle: { title }`) e um link para ela.
+- **Links:** use `<AppLink to="/pagina">` (de `@/router/app-link`), não o `<Link>` do React Router. O `<Link>` gera um `href` que aponta para o site, e Ctrl+clique abriria uma página quebrada.
+- **Dados do jogo:** use um `loader` na rota com `fetchDocument` (veja `userscript/src/pages/character.tsx`).
+- **Rota salva:** o Popmundo recarrega a página a cada clique, então a rota atual fica salva no `sessionStorage` e o painel reabre onde estava.
 
 ## Como o isolamento funciona
 

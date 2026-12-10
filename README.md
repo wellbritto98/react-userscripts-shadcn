@@ -105,4 +105,58 @@ O botão **Abrir** do card abre um painel com páginas, usando o React Router em
 - **rem:** o `rem` usa o `font-size` do `<html>` da página, e o Popmundo usa um valor menor que 16px, o que deixava o app miúdo. Um plugin PostCSS no `vite.config.ts` (`remToPx`) converte todo `rem` do CSS do app em `px` (1rem = 16px), no dev e no build. Em `style={{...}}` inline, use `px`.
 - **CSP:** sites com Content-Security-Policy rígida podem bloquear o script de dev que vem de `localhost`. O build final não é afetado.
 
+## Limitações
+
+O script final é **um único arquivo JavaScript que roda dentro da aba do Popmundo**. O Node só existe na sua máquina, para o `npm run dev` e o `npm run build` (Node 22.22 ou mais novo, exigido pelo React Router 8).
+
+### Sem servidor e sem Node em tempo de execução
+
+- Módulos do Node (`fs`, `path`, `child_process`, `net`, `os`, `crypto` do Node, `process`, `Buffer`) não existem no navegador. Use os equivalentes do navegador: `fetch`, `crypto.subtle`, `TextEncoder`, `Blob`.
+- Bibliotecas de servidor não funcionam: drivers de banco (`pg`, `mysql2`, `mongodb`), Prisma, Firebase Admin, Express, nodemailer, sharp. SDKs para navegador funcionam (ex.: Firebase client).
+- Sem React Server Components, Server Actions ou SSR, e sem frameworks com servidor (Next.js, Remix, modo framework do React Router). Os `loader`s daqui rodam no navegador.
+- `import.meta.env` e o `define` do Vite são trocados no build: o valor fica gravado no arquivo.
+
+### Rede
+
+- Requisições ao Popmundo funcionam com os cookies da sessão, sempre pelo `timedFetch` (o jogo desconecta quem faz requisições demais).
+- Outros domínios seguem o CORS: se a API não liberar a origem do Popmundo, a resposta é bloqueada. A saída é o `GM_xmlhttpRequest`, que exige tirar o `grant: "none"` e declarar `connect`.
+- `http://` a partir da página `https://` é bloqueado (mixed content), e a CSP do site, se restringir algo, vale para o script.
+- Login por redirecionamento (OAuth) leva a aba do jogo embora: use o fluxo de popup.
+
+### Armazenamento
+
+- `localStorage`, `sessionStorage` e IndexedDB são da origem do jogo, compartilhados com o Popmundo e com outros scripts: use chaves com `scopedId()`.
+- Cada servidor é uma origem diferente: `74.popmundo.com` e `91.popmundo.com` não veem os dados um do outro. O `localStorage` tem limite de ~5 MB por origem.
+- Dados privados do script e compartilhados entre servidores só com `GM_setValue`/`GM_getValue` (exigem grants).
+
+### Shadow DOM e bibliotecas de UI
+
+- Bibliotecas que injetam CSS no `document.head` (styled-components, emotion, alguns toasts e calendários) ficam sem estilo dentro do app, até serem configuradas para escrever no shadow root.
+- Bibliotecas que procuram os próprios elementos com `document.querySelector` não enxergam dentro do shadow root.
+- Para o `document`, o alvo de eventos dentro do app e o `document.activeElement` são o host. "Clique fora", foco e travas de scroll de componentes novos (Popover, Select, Sheet...) precisam dos mesmos ajustes do `Dialog`.
+- O Chrome ignora `@font-face` dentro do shadow root: fontes próprias precisam ser declaradas no documento da página.
+
+### Bundle e carregamento
+
+- Tudo vai num arquivo só (~465 KB minificado), carregado a cada página do Popmundo. Bibliotecas pesadas pesam em toda navegação.
+- `import()` dinâmico e `React.lazy` funcionam, mas o plugin passa a usar SystemJS, baixado do jsDelivr via `@require` (ou embutido com `systemjs: "inline"`). Continua sendo um arquivo só.
+- Não existe pasta `public/` servida: imagens viram data URL no script ou vêm de uma CDN (`@resource`/`@require`).
+- Web Workers só inline (`?worker&inline`); Service Worker é impossível. WebAssembly precisa estar embutido, e a CSP pode bloquear.
+- Cada script tem seu próprio React: dois scripts não compartilham contexto nem estado.
+
+### Ciclo de vida no Popmundo
+
+- Cada clique no jogo recarrega a página e desmonta o app: o estado React se perde. O que precisa sobreviver vai para o `sessionStorage`/`localStorage` (como a rota do app).
+- As páginas do app não têm URL própria: sem link compartilhável e sem o Voltar do navegador.
+- Nada de requisição ao montar: o script monta em todas as páginas.
+
+### Segurança
+
+- Nada no script é secreto: qualquer um pode ler o `.user.js`. Não coloque chaves de API, tokens ou senhas.
+- Com `grant: "none"`, o JavaScript do site vê e pode alterar as variáveis globais do script. Com grants, o script fica num sandbox, mas o `window` deixa de ser o da página.
+
+### Funciona normalmente
+
+Bibliotecas feitas para o navegador: TanStack Query, Zustand, Zod, date-fns, React Hook Form, Recharts, componentes do shadcn (com o ajuste de portal), SDK cliente do Firebase. E as APIs do navegador: `fetch`, `crypto.subtle`, IndexedDB, `MutationObserver`.
+
 Veja também `SHADCN_SETUP.md`.
